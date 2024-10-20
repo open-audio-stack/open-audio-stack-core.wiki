@@ -1,0 +1,552 @@
+**Date**: 20th October 2024  
+**Status:** Draft  
+**Authors:**
+
+* Kim Turley, StudioRack \<[kimturley@gmail.com](mailto:kimturley@gmail.com)\>  
+* Arthur Poiret, OwlPlug \<[dropsnorz@gmail.com](mailto:dropsnorz@gmail.com)\>
+
+This document is licensed under a [Creative Commons Attribution 3.0 License](http://creativecommons.org/licenses/by/3.0/).
+
+## Introduction
+
+This document describes an open specification for audio plugin package management software. The goal is to enable interoperability between multiple audio plugin platforms and the software installed locally on users computers.
+
+## Definitions
+
+* **Developer** \- Audio plugin developer who releases audio plugins.  
+* **Package** \- Collection of files to be distributed along with metadata about those files:  
+  * **Plugin** \- File which adds digital signal processing or sound synthesis to audio software.  
+  * **Preset** \- File containing predefined settings for an audio plugin.  
+  * **Project** \- File which contains song data, in a format only for a specific DAW.  
+* **Registry** \- Database containing audio package metadata with an API for read access.  
+* **Audio plugin manager** \- Search, view, download and install audio plugins, using one of:  
+  * **App \-** Via a native application.  
+  * **Cli \-** Via a command-line tool.  
+  * **Website \-** Via a web page within a web browser.  
+* **User \-** Musician using a computer to run audio software.   
+  * **Digital Audio Workstation (DAW)** \- software that allows users to record, edit, and produce audio.
+
+## Problems solved
+
+Musicians install Digital Audio Workstation (DAW) software on computers to record and arrange music. They add audio plugins such as instruments and effects to extend their DAW functionality. The method of downloading and installing audio plugins differs depending on the company or individual distributing the software. The result is:
+
+1. Manual installation of audio plugins  
+2. Broken links  
+3. Unsupported systems/versions  
+4. Different audio plugin formats  
+5. Insecure binaries  
+6. Multiple audio plugin manager accounts  
+7. Multiple audio plugin managers with different interfaces and settings.  
+8. No version control  
+9. No portability to other systems or collaborators
+
+This specification aims to solve these issues by applying established conventions and best practices from other well-known software package managers such as [npm](https://docs.npmjs.com), [pip](https://pip.pypa.io/en/stable/), [maven](https://maven.apache.org), [gems](https://guides.rubygems.org) and [composer](https://getcomposer.org). Audio plugin managers adopting this specification will be compatible and interoperable with each other. Musicians using compatible audio plugin managers will benefit from well-established package management features.
+
+## Use cases
+
+1. Search for audio plugins and filter by metadata attributes such as platform or license.  
+2. View audio plugin details such as description and size and preview image and audio.  
+3. Download and install audio plugins, including specific versions.  
+4. Install a list of multiple plugin versions automatically.
+
+---
+
+## Registry
+
+Registries are a database containing audio package metadata with an API for read access. Registries can be built in any technology or language, but they must have an API and make metadata available in the `json` format. They can optionally support other formats if they choose (such as `xml)`. Registries can be implemented with backend server rendering or static site generation depending on the implementation. This specification favors paths (`/example/hello`) over query params (`?example=hello`) to allow flexibility in choice of technology stack.
+
+### Registry root
+
+Each registry has a root url such as:  
+`https://openaudio.github.io/registry`
+
+### Registry versions
+
+If a registry needs to launch new features without breaking previous features, it can be versioned using:  
+`https://openaudio.github.io/registry/v1`
+
+All endpoints in this specification are assumed to start with root url and optionally, version.
+
+### Registry
+
+| Field | Type | Description | Example |
+| :---- | :---- | :---- | :---- |
+| name | string | Registry name brand-specific | `"Open Audio Registry"` |
+| packages | \[slug: string\]: Package | Registry packages | `"packages": {}` |
+| url | string | Registry url where it is hosted, also can be used for base/root url for other requests. | `"https://openaudio.github.io/registry"` |
+| version | string | Registry [Semantic Version](https://semver.org) which should match this specification version. | `"1.0.0"` |
+
+#### List registry information
+
+`GET /`  
+`{`  
+  `"name": "Open Audio Registry",`  
+  `"packages":{},`  
+  `"url": "https://openaudio.github.io/registry",`  
+  `"version": "1.0.0"`  
+`}`  
+---
+
+## Config
+
+### Architectures
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Advanced RISC Machine \- 32-bit | ARM processors are commonly used in battery-powered devices, such as smartphones and tablets. | `arm32` |
+| Advanced RISC Machine \- 64-bit | ARM processors are commonly used in battery-powered devices, such as smartphones and tablets. | `arm64` |
+| x86 machine \- 32-bit | X86 processors are commonly used in desktop computers and laptops. | `bit32` |
+| x86 machine \- 64-bit | X86 processors are commonly used in desktop computers and laptops. | `bit64` |
+
+#### List architectures
+
+`GET /config/architectures`  
+`{`  
+  `"items": [`  
+    `{ "id": "arm32", "name": "Advanced RISC Machine - 32-bit" },`  
+  `]`  
+`}`
+
+#### Get architecture by id
+
+`GET /config/architectures/{id}`  
+`{`  
+  `"id": "arm32",`  
+  `"name": "Advanced RISC Machine - 32-bit"`  
+`}`
+
+### Systems
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Linux | Open-source operating system. One of the most widely used for IT computers and servers. | `linux` |
+| Macintosh | Operating system designed and sold by Apple, and is known for its ease of use. | `mac` |
+| Windows | Most popular home operating system, preloaded on most new personal computers. | `win` |
+
+#### List systems
+
+`GET /config/systems`  
+`{`  
+  `"items": [`  
+    `{ "id": "linux", "name": "Linux" },`  
+  `]`  
+`}`
+
+#### Get system by id
+
+`GET /config/systems/{id}`  
+`{`  
+  `"id": "linux",`  
+  `"name": "Linux",`  
+`}`
+
+### Licenses
+
+List curated by [Choose a license](https://choosealicense.com/appendix/).
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| [BSD Zero Clause License](https://choosealicense.com/licenses/0bsd) |  | `0bsd` |
+| [Academic Free License v3.0](https://choosealicense.com/licenses/afl-3.0) |  | `afl-3.0` |
+| [GNU Affero General Public License v3.0](https://choosealicense.com/licenses/agpl-3.0) |  | `agpl-3.0` |
+| [Apache License 2.0](https://choosealicense.com/licenses/apache-2.0) |  | `apache-2.0` |
+| [Artistic License 2.0](https://choosealicense.com/licenses/artistic-2.0) |  | `artistic-2.0` |
+| [Blue Oak Model License 1.0.0](https://choosealicense.com/licenses/blueoak-1.0.0) |  | `blueoak-1.0.0` |
+| [BSD-2-Clause Plus Patent License](https://choosealicense.com/licenses/bsd-2-clause-patent) |  | `bsd-2-clause-patent` |
+| [BSD 2-Clause "Simplified" License](https://choosealicense.com/licenses/bsd-2-clause) |  | `bsd-2-clause` |
+| [BSD 3-Clause Clear License](https://choosealicense.com/licenses/bsd-3-clause-clear) |  | `bsd-3-clause-clear` |
+| [BSD 3-Clause "New" or "Revised" License](https://choosealicense.com/licenses/bsd-3-clause) |  | `bsd-3-clause` |
+| [BSD 4-Clause "Original" or "Old" License](https://choosealicense.com/licenses/bsd-4-clause) |  | `bsd-4-clause` |
+| [Boost Software License 1.0](https://choosealicense.com/licenses/bsl-1.0) |  | `bsl-1.0` |
+| [Creative Commons Attribution 4.0 International](https://choosealicense.com/licenses/cc-by-4.0) |  | `cc-by-4.0` |
+| [Creative Commons Attribution Share Alike 4.0 International](https://choosealicense.com/licenses/cc-by-sa-4.0) |  | `cc-by-sa-4.0` |
+| [Creative Commons Zero v1.0 Universal](https://choosealicense.com/licenses/cc0-1.0) |  | `cc0-1.0` |
+| [CeCILL Free Software License Agreement v2.1](https://choosealicense.com/licenses/cecill-2.1) |  | `cecill-2.1` |
+| [CERN Open Hardware Licence Version 2 \- Permissive](https://choosealicense.com/licenses/cern-ohl-p-2.0) |  | `cern-ohl-p-2.0` |
+| [CERN Open Hardware Licence Version 2 \- Strongly Reciprocal](https://choosealicense.com/licenses/cern-ohl-s-2.0) |  | `cern-ohl-s-2.0` |
+| [CERN Open Hardware Licence Version 2 \- Weakly Reciprocal](https://choosealicense.com/licenses/cern-ohl-w-2.0) |  | `cern-ohl-w-2.0` |
+| [Educational Community License v2.0](https://choosealicense.com/licenses/ecl-2.0) |  | `ecl-2.0` |
+| [Eclipse Public License 1.0](https://choosealicense.com/licenses/epl-1.0) |  | `epl-1.0` |
+| [Eclipse Public License 2.0](https://choosealicense.com/licenses/epl-2.0) |  | `epl-2.0` |
+| [European Union Public License 1.1](https://choosealicense.com/licenses/eupl-1.1) |  | `eupl-1.1` |
+| [European Union Public License 1.2](https://choosealicense.com/licenses/eupl-1.2) |  | `eupl-1.2` |
+| [GNU Free Documentation License v1.3](https://choosealicense.com/licenses/gfdl-1.3) |  | `gfdl-1.3` |
+| [GNU General Public License v2.0](https://choosealicense.com/licenses/gpl-2.0) |  | `gpl-2.0` |
+| [GNU General Public License v3.0](https://choosealicense.com/licenses/gpl-3.0) |  | `gpl-3.0` |
+| [ISC License](https://choosealicense.com/licenses/isc) |  | `isc` |
+| [GNU Lesser General Public License v2.1](https://choosealicense.com/licenses/lgpl-2.1) |  | `lgpl-2.1` |
+| [GNU Lesser General Public License v3.0](https://choosealicense.com/licenses/lgpl-3.0) |  | `lgpl-3.0` |
+| [LaTeX Project Public License v1.3c](https://choosealicense.com/licenses/lppl-1.3c) |  | `lppl-1.3c` |
+| [MIT No Attribution](https://choosealicense.com/licenses/mit-0) |  | `mit-0` |
+| [MIT License](https://choosealicense.com/licenses/mit) |  | `mit` |
+| [Mozilla Public License 2.0](https://choosealicense.com/licenses/mpl-2.0) |  | `mpl-2.0` |
+| [Microsoft Public License](https://choosealicense.com/licenses/ms-pl) |  | `ms-pl` |
+| [Microsoft Reciprocal License](https://choosealicense.com/licenses/ms-rl) |  | `ms-rl` |
+| [Mulan Permissive Software License, Version 2](https://choosealicense.com/licenses/mulanpsl-2.0) |  | `mulanpsl-2.0` |
+| [University of Illinois/NCSA Open Source License](https://choosealicense.com/licenses/ncsa) |  | `ncsa` |
+| [Open Data Commons Open Database License v1.0](https://choosealicense.com/licenses/odbl-1.0) |  | `odbl-1.0` |
+| [SIL Open Font License 1.1](https://choosealicense.com/licenses/ofl-1.1) |  | `ofl-1.1` |
+| [Open Software License 3.0](https://choosealicense.com/licenses/osl-3.0) |  | `osl-3.0` |
+| [PostgreSQL License](https://choosealicense.com/licenses/postgresql) |  | `postgresql` |
+| [The Unlicense](https://choosealicense.com/licenses/unlicense) |  | `unlicense` |
+| [Universal Permissive License v1.0](https://choosealicense.com/licenses/upl-1.0) |  | `upl-1.0` |
+| [Vim License](https://choosealicense.com/licenses/vim) |  | `vim` |
+| [Do What The F\*ck You Want To Public License](https://choosealicense.com/licenses/wtfpl) |  | `wtfpl` |
+| [zlib License](https://choosealicense.com/licenses/zlib) |  | `zlib` |
+| Other |  | `other` |
+
+#### List licenses
+
+`GET /config/licenses`  
+`{`  
+  `"items": [`  
+    `{ "id": "0bsd", "name": "BSD Zero Clause License" },`  
+  `]`  
+`}`
+
+#### Get license by id
+
+`GET /config/licenses/{id}`  
+`{`  
+  `"id": "0bsd",`  
+  `"name": "BSD Zero Clause License"`  
+`}`  
+---
+
+## Package
+
+Package is a common wrapper for all Plugin, Project and Preset metadata.
+
+### Package
+
+| Field | Type | Description | Example |
+| :---- | :---- | :---- | :---- |
+| slug | string | Package slug | `"surge-synth/surge"` |
+| version | string | Package latest version using [Semantic Version](https://semver.org) | `"1.3.1"` |
+| versions | \[version: string\] | Package versions Object containing all released versions. | `"versions": [   "1.3.0",   "1.3.1"]` |
+
+#### ---
+
+## Plugin
+
+### Plugin directory
+
+Default plugin installation path per platform. Users are able to change the path via settings.
+
+| Platform | Path |
+| :---- | :---- |
+| Mac platform | `$HOME/Library/Audio/Plug-ins/$format` |
+| Linux platform | `$HOME/usr/local/lib/$format` |
+| Windows platform | `C:\Program Files\Common Files\$format C:\Program Files (x86)\Common Files\$format` |
+
+### Plugin sub-directory
+
+Recommended sub-directory hierarchy to keep installed plugins separate and easier to manage:  
+`$plugin_dir/$plugin_slug/$plugin_version/`
+
+For example:  
+`$plugin_dir/surge-synth/surge/1.3.1/surge.vst3`
+
+### Plugin
+
+| Field | Type | Description | Example |
+| :---- | :---- | :---- | :---- |
+| author | string | Plugin author name | `"Surge Synth Team"` |
+| changes | string | Plugin changes made since previous version | `"- Fixed bug with audio\n- New feature added"` |
+| date | string | Plugin release datetime in Unix timestamp format in UTC timezone. | `"2024-03-02T00:00:00.000Z"` |
+| description | string | Plugin description | `"Hybrid synthesizer featuring many synthesis techniques, a great selection of filters, a flexible modulation engine, a smorgasbord of effects, and modern features like MPE and microtuning."` |
+| files | array\<PluginFile\> | Plugin files available | `{   "formats": ["vst3"],   "hash": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| license | License | Plugin license id | `"gpl-3.0"` |
+| name | string | Plugin name | `"Surge XT"` |
+| tags | array\<string\> | Plugin tags/keywords | `[   "80s",   "Synth",   "Modulation" ]` |
+| type | PluginType | Plugin type from table below | `"instrument"` |
+| url | string | Plugin webpage url | `"https://github.com/surge-synthesizer/surge"` |
+
+#### List plugins
+
+`GET /plugins`  
+`{`  
+  `"items": [`  
+    `{ "slug": "surge-synth/surge", "version": "1.3.1", "versions": ["1.3.0", "1.3.1"]},`  
+  `]`  
+`}`
+
+#### Get plugin by slug
+
+`GET /plugins/{slug}`  
+`{`  
+  `"slug": "surge-synth/surge",`  
+  `"version": "1.3.1",`  
+  `"versions": [`  
+    `"1.3.0",`  
+    `"1.3.1"`  
+  `]`  
+`}`
+
+#### Get plugin package by slug and version
+
+`GET /plugins/{slug}/{version}`  
+`{`  
+  `"author": "Surge Synth Team",`  
+  `"changes": "- Fixed bug with audio\n- New feature added",`  
+  `"date": "2024-03-02T00:00:00.000Z",`  
+  `"description": "Hybrid synthesizer featuring many synthesis techniques, a great selection of filters, a flexible modulation engine, a smorgasbord of effects, and modern features like MPE and microtuning.",`  
+  `"files": [ ... ],`  
+  `"license": "gpl-3.0",`  
+  `"name": "Surge XT",`  
+  `"tags": ["80s", "Synth", "Modulation"],`  
+  `"type": "instrument",`  
+  `"url": "https://github.com/surge-synthesizer/surge"`  
+`}`
+
+### Plugin formats
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Audio Units | Apple's proprietary plugin format for macOS and iOS. | `component` |
+| Avid Audio Extension | Avid's plugin format for Pro Tools, offering deep integration. | `aax` |
+| Clever Audio Plugin | Modern open-source plugin format designed for performance and flexibility. | `clap` |
+| Real-Time AudioSuite | Real-time plugin format used in Avid's Pro Tools. | `rta` |
+| LADSPA Version 2 | Linux-friendly plugin format primarily used in open-source environments. | `lv2` |
+| SoundFont 2 | Widely used format for sound samples in musical instruments. | `sf2` |
+| SFZ | An open standard for defining instrument patches and sound samples. | `sfz` |
+| Time-Division-Multiplexing | Legacy plugin format used in early Pro Tools systems. | `tdm` |
+| Virtual Studio Technology (Linux) | Linux version of the VST plugin format for audio effects and instruments. | `so` |
+| Virtual Studio Technology (Mac) | Mac version of the VST plugin format used in DAWs like Logic and Ableton. | `vst` |
+| Virtual Studio Technology (Win) | Windows version of the VST plugin format for digital audio workstations. | `dll` |
+| Virtual Studio Technology 3 | Third-generation VST format, offering better performance and features. | `vst3` |
+
+### Plugin types
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Effect | Digital signal processing based on an existing audio signal. | `effect` |
+| Generator | Generates midi patterns or samples which can be fed into other instruments/effects. | `generator` |
+| Instrument | Sound synthesis or sample playback based on audio or midi input. | `instrument` |
+| Preset | Preset containing predefined settings for an instrument or effect. | `preset` |
+| Tool | Helper tool which provides automations and other useful functions for music. | `tool` |
+
+## 
+
+## ---
+
+## Project
+
+Same as a plugin metadata except for an additional field for plugin dependencies
+
+| Field | Type | Description | Example |
+| :---- | :---- | :---- | :---- |
+| author | string | Project author name | `"KMT"` |
+| changes | string | Project changes made since previous version | `"- Fixed levels\n- New instrument added"` |
+| date | string | Project datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
+| description | string | Project description | `"Song idea using synthesizers"` |
+| files | array\<ProjectFile\> | Project files available | `{   "formats": ["als"],   "hash": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| license | License | Project license id | `"cc0-1.0"` |
+| name | string | Project name | `"Banwer"` |
+| plugins | object\<\[slug: string\]: string\> | Project plugin dependencies | `{   "freepats/glasses": "1.0.0",   "surge-synth/surge": "1.3.1", }` |
+| tags | array \<string\> | Project tags/keywords | `[   "Idea",   "Synth",   "Rock" ]` |
+| type | ProjectType | Project type see from table below  | `"song"` |
+| url | string | Project webpage url | `"https://myproject.com"` |
+
+#### List projects
+
+`GET /projects`  
+`{`  
+  `"items": [`  
+    `{ "slug": "kmt/banwer", "version": "1.0.1", "versions": ["1.0.0", "1.0.1"]},`  
+  `]`  
+`}`
+
+#### Get project by slug
+
+`GET /projects/{slug}`  
+`{`  
+  `"slug": "kmt/banwer",`  
+  `"version": "1.0.1",`  
+  `"versions": [`  
+    `"1.0.0",`  
+    `"1.0.1"`  
+  `]`  
+`}`
+
+#### Get project by slug and version
+
+`GET /projects/{slug}/{version}`  
+`{`  
+  `"author": "KMT",`  
+  `"changes": "- Fixed levels\n- New instrument added",`  
+  `"date": "2024-03-02T00:00:00.000Z",`  
+  `"description": "Song idea using synthesizers",`  
+  `"files": [ ... ],`  
+  `"license": "cc0-1.0",`  
+  `"plugins": {`  
+    `"freepats/glasses": "1.0.0",`  
+    `"surge-synth/surge": "1.3.1"`  
+  `},`  
+  `"name": "Banwer",`  
+  `"tags": ["Idea", "Synth", "Rock"],`  
+  `"type": "song",`  
+  `"url": "https://myproject.com"`  
+`}`
+
+### Project formats
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Ableton Live | Used to store all information about a Live set. | `als` |
+| Bitwig | Containing all Bitwig project-related information. | `bwproject` |
+| Cubase | Used to save Steinberg Cubase arrangements and settings. | `cpr` |
+| DAWproject | Open standard for storing various audio project settings. | `dawproject` |
+| FL Studio | Used for saving FL Studio compositions and arrangements. | `flp` |
+| Logic | Containing all Apple's Logic Pro audio, MIDI, and arrangement data. | `logic` |
+| Pro Tools | Used for Avid Pro Tools audio recording and production. | `ptx` |
+| Reaper | Containing Reaper tracks, arrangements, and settings. | `rpp` |
+| Sonar | Used for Cakewalk Sonar music production and audio editing. | `cwp` |
+
+### Project types
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Audiobook | Spoken audio for books or literature. | `audiobook` |
+| DJ set | Live DJ performances, often including mixes of various tracks. | `dj` |
+| Performance | Solo or ensemble musical performance, showcasing artistic expression. | `performance` |
+| Podcast | Discussions, interviews, or other content for audio broadcast.. | `podcast` |
+| Remix | Reworking or improving an existing song or track to create a new version. | `remix` |
+| Song | Composing, recording, and producing original songs with multiple instruments and vocals. | `song` |
+| Score | Composing and producing music for film, TV, video games, or other visual media. | `score` |
+
+## ---
+
+## Preset
+
+### Preset directory
+
+Default preset installation path per platform. Users are able to change the path via settings.
+
+| Platform | Path |
+| :---- | :---- |
+| Mac platform | `$HOME/Library/Audio/Presets/` |
+| Linux platform | `$HOME/.vst3/presets/` |
+| Windows platform | `$USERPROFILE/Documents/VST3 Presets/` |
+
+### Preset sub-directory
+
+Recommended sub-directory hierarchy to keep installed plugins separate and easier to manage:  
+`$preset_dir/$preset_slug/$preset_version/`
+
+For example:  
+`$preset_dir/acme-corp/woodstock/2.1.0/jimi.preset`
+
+### Preset schema
+
+Same as a plugin metadata except for an additional field for plugin dependencies.
+
+| Field | Type | Description | Example |
+| :---- | :---- | :---- | :---- |
+| author | string | Preset author name | `"Audiotown"` |
+| changes | string | Preset changes made since previous version | `"- Tweaked preset\n- New sound"` |
+| date | string | Preset datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
+| description | string | Preset description | `"Synthwave preset for Surge"` |
+| files | array\<PresetFile\> | Preset files available | `{   "formats": ["vstpreset"],   "hash": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| license | License | Preset license id | `"cc0-1.0"` |
+| name | string | Preset name | `"Synthwave"` |
+| plugins | object\<\[slug: string\]: string\> | Preset plugin dependencies | `{   "surge-synth/surge": "1.3.1", }` |
+| tags | array \<string\> | Preset tags/keywords | `[   "Synthwave",   "Synth",   "80s" ]` |
+| type | PresetType | Preset type from table below  | `""` |
+| url | string | Preset webpage url | `"https://audiotown.com/synthwave"` |
+
+#### List presets
+
+`GET /presets`  
+`{`  
+  `"items": [`  
+    `{ "slug": "audiotown/synthwave", "version": "2.2.0", "versions": ["1.2.0", "2.2.0"]},`  
+  `]`  
+`}`
+
+#### Get preset by slug
+
+`GET /projects/{slug}`  
+`{`  
+  `"slug": "audiotown/synthwave",`  
+  `"version": "2.2.0",`  
+  `"versions": [`  
+    `"2.1.0",`  
+    `"2.2.0"`  
+  `]`  
+`}`
+
+#### Get preset by slug and version
+
+`GET /presets/{slug}/{version}`  
+`{`  
+  `"author": "Audiotown",`  
+  `"changes": "- Tweaked preset\n- New sound",`  
+  `"date": "2024-03-02T00:00:00.000Z",`  
+  `"description": "Synthwave preset for Surge",`  
+  `"files": [ ... ],`  
+  `"license": "cc0-1.0",`  
+  `"plugins": {`  
+    `"freepats/glasses": "1.0.0",`  
+    `"surge-synth/surge": "1.3.1"`  
+  `},`  
+  `"name": "Synthwave",`  
+  `"tags": ["Synthwave", "Synth", "80s"],`  
+  `"type": "sound",`  
+  `"url": "https://myproject.com"`  
+`}`
+
+### Preset formats
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Audio Unit  preset | Apple's proprietary plugin format for macOS and iOS. | `aupreset` |
+| Native Instruments preset | Used by Native Instruments for their software instruments and effects. | `nksf` |
+| VST preset | Standard preset format for VST plugins, allowing users to save and load settings. | `fxp` |
+| VST Legacy preset | Legacy preset format for older versions of VSTs. | `fxb` |
+| VST3 preset | Preset format for VST3 plugins including new features. | `vstpreset` |
+
+### Preset types
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Sound | Preset for sounds | `sound` |
+
+## ---
+
+## File
+
+| Field | Type | Description | Example |
+| :---- | :---- | :---- | :---- |
+| architectures | Architecture\[\] |  | `[  "bit32"   "bit64" ]` |
+| format | FileFormat | File format | `"tar.gz"` |
+| formats | array \<PluginFormat | ProjectFormat | PresetFormat\> | Plugin/Project/Preset formats (see tables for list of possible values) | `["vst3"]` |
+| hash | string | File checksum for security validation that the published file matches the downloaded file. | `"3af35f02121a3c7ad6375bfe9c29a382f5882fa443bbf4c2df347a255c0edf2a"` |
+| size | number | File size | `94448096` |
+| systems | System\[\] | Operating systems supported, optionally including min/max version check. | `[  {     "min": 11.1,    "max": 20.5,    "type": "linux",  } ]` |
+| type | FileType | File type from list in below table | `"archive"` |
+| url | string | File download url to a supported Distribution (see table below for support distribution types/formats) | `"https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.1/surge-xt-linux-1.3.1-pluginsonly.tar.gz"` |
+
+### File formats
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Apple Disk Image | Disk image format used on macOS. | `dmg` |
+| Debian package | Package for Debian-based Linux such as Ubuntu. | `deb` |
+| Executable installer | Executable file format used by Windows. | `exe` |
+| Tarball | Compressed archive format common on Linux and Unix systems. | `tar.gz`  |
+| Tarball (alt) | Legacy compressed archive format similar to .tar.gz. | `tgz` |
+| Windows Installer | Installer format for Windows. | `msi` |
+| Zip | Widely-used compressed file format compatible with many operating systems. | `zip` |
+
+### File types
+
+Plugin manager will download and extract archives into a temporary directory. Then copy corresponding files into the correct Plugin and Preset locations. If an installer, plugin manager will run the installer via the command line and delegate responsibility of paths to the installer.
+
+| Name | Description | Value |
+| :---- | :---- | :---- |
+| Archive | Composed of one or more files along with metadata and compression. | `archive` |
+| Installer | Installs one or multiple files into specific locations along with script automations. | `installer` |
+
+## ---
+
