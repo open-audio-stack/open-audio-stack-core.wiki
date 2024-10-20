@@ -78,13 +78,15 @@ All endpoints in this specification are assumed to start with root url and optio
 
 #### List registry information
 
-`GET /`  
-`{`  
-  `"name": "Open Audio Registry",`  
-  `"packages":{},`  
-  `"url": "https://openaudio.github.io/registry",`  
-  `"version": "1.0.0"`  
-`}`  
+`GET /`
+```
+{
+  "name": "Open Audio Registry",
+  "packages": {},
+  "url": "https://openaudio.github.io/registry",
+  "version": "1.0.0"
+}
+``` 
 ---
 
 ## Config
@@ -100,20 +102,24 @@ All endpoints in this specification are assumed to start with root url and optio
 
 #### List architectures
 
-`GET /config/architectures`  
-`{`  
-  `"items": [`  
-    `{ "id": "arm32", "name": "Advanced RISC Machine - 32-bit" },`  
-  `]`  
-`}`
+`GET /config/architectures`
+```
+{
+  "items": [
+    { "id": "arm32", "name": "Advanced RISC Machine - 32-bit" },  
+  ] 
+}
+```
 
 #### Get architecture by id
 
 `GET /config/architectures/{id}`  
-`{`  
-  `"id": "arm32",`  
-  `"name": "Advanced RISC Machine - 32-bit"`  
-`}`
+```
+{
+  "id": "arm32",
+  "name": "Advanced RISC Machine - 32-bit"
+}
+```
 
 ### Systems
 
@@ -135,10 +141,12 @@ All endpoints in this specification are assumed to start with root url and optio
 #### Get system by id
 
 `GET /config/systems/{id}`  
-`{`  
-  `"id": "linux",`  
-  `"name": "Linux",`  
-`}`
+```
+{
+  "id": "linux",
+  "name": "Linux",
+}
+```
 
 ### Licenses
 
@@ -197,20 +205,24 @@ List curated by [Choose a license](https://choosealicense.com/appendix/).
 
 #### List licenses
 
-`GET /config/licenses`  
-`{`  
-  `"items": [`  
-    `{ "id": "0bsd", "name": "BSD Zero Clause License" },`  
-  `]`  
-`}`
+`GET /config/licenses`
+```
+{ 
+  "items": [
+    { "id": "0bsd", "name": "BSD Zero Clause License" },
+  ]
+}
+```
 
 #### Get license by id
 
 `GET /config/licenses/{id}`  
-`{`  
-  `"id": "0bsd",`  
-  `"name": "BSD Zero Clause License"`  
-`}`  
+```
+{
+  "id": "0bsd",
+  "name": "BSD Zero Clause License"
+}
+```
 ---
 
 ## Package
@@ -264,24 +276,28 @@ For example:
 
 #### List plugins
 
-`GET /plugins`  
-`{`  
-  `"items": [`  
-    `{ "slug": "surge-synth/surge", "version": "1.3.1", "versions": ["1.3.0", "1.3.1"]},`  
-  `]`  
-`}`
+`GET /plugins`
+```
+{
+  "items": [ 
+    { "slug": "surge-synth/surge", "version": "1.3.1", "versions": ["1.3.0", "1.3.1"]},
+  ] 
+}
+```
 
 #### Get plugin by slug
 
 `GET /plugins/{slug}`  
-`{`  
-  `"slug": "surge-synth/surge",`  
-  `"version": "1.3.1",`  
-  `"versions": [`  
-    `"1.3.0",`  
-    `"1.3.1"`  
-  `]`  
-`}`
+```
+{
+  "slug": "surge-synth/surge",
+  "version": "1.3.1",
+  "versions": [
+    "1.3.0",
+    "1.3.1"
+  ]
+}
+```
 
 #### Get plugin package by slug and version
 
