@@ -4,8 +4,8 @@
 **Status:** Draft  
 **Authors:**
 
-* Kim Turley, StudioRack \<[kimturley@gmail.com](mailto:kimturley@gmail.com)\>  
-* Arthur Poiret, OwlPlug \<[dropsnorz@gmail.com](mailto:dropsnorz@gmail.com)\>
+* Kim T, StudioRack
+* Arthur P, OwlPlug
 
 This document is licensed under a [Creative Commons 4.0](https://creativecommons.org/licenses/by/4.0/) license.
 
