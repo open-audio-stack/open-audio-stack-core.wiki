@@ -1,7 +1,7 @@
 # Open Audio Stack \- Registry \- Specification 1.0.0
 
 **Date**: 28th October 2024  
-**Status:** Draft  
+**Status:** Review  
 **Authors:**
 
 * Kim T, StudioRack
@@ -11,7 +11,7 @@ This document is licensed under a [Creative Commons 4.0](https://creativecommons
 
 ## Introduction
 
-This document describes an open specification for audio plugin package management software. The goal is to enable interoperability between multiple audio plugin platforms and the software installed locally on users computers.
+This document describes an open specification for audio package metadata stored in a registry. The goal is to enable interoperability between multiple audio platforms and the software installed locally on users computers.
 
 ## Definitions
 
@@ -52,7 +52,8 @@ This specification aims to solve these issues by applying established convention
 2. View audio plugin details such as description and size and preview image and audio.  
 3. Download and install audio plugins, including specific versions.  
 4. Install a list of multiple plugin versions automatically choosing the best version for your system.  
-5. Extend existing plugin functionality by installing additional presets.
+5. Downloading and extracting files into configured directories.  
+6. Extend existing plugin functionality by installing additional presets.
 
 ---
 
@@ -76,10 +77,12 @@ All endpoints in this specification are assumed to start with root url and optio
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| name | string | Registry name brand-specific | "Open Audio Registry"` |
-| packages | \[slug: string\]: Package | Registry packages | "packages": {}` |
-| url | string | Registry url where it is hosted, also can be used for base/root url for other requests. | "https://openaudio.github.io/registry"` |
-| version | string | Registry [Semantic Version](https://semver.org) which should match this specification version. | "1.0.0"` |
+| name | string | Registry name brand-specific | `"Open Audio Registry"` |
+| plugins | \[slug: string\]: Package | Registry plugin packages | `"plugins": {}` |
+| presets | \[slug: string\]: Package | Registry preset packages | `"presets": {}` |
+| projects | \[slug: string\]: Package | Registry project packages | `"projects": {}` |
+| url | string | Registry url where it is hosted, also can be used for base/root url for other requests. | `"https://openaudio.github.io/registry"` |
+| version | string | Registry [Semantic Version](https://semver.org) which should match this specification version. | `"1.0.0"` |
 
 #### List registry information
 
@@ -87,7 +90,9 @@ All endpoints in this specification are assumed to start with root url and optio
 GET /
 {
   "name": "Open Audio Registry",
-  "packages": {},
+  "plugins": {},
+  "presets": {},
+  "projects": {},
   "url": "https://openaudio.github.io/registry",
   "version": "1.0.0"
 }
@@ -240,11 +245,11 @@ Package is a common wrapper for all Plugin, Project and Preset metadata which ha
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| slug | string | Package slug | "surge-synth/surge"` |
-| version | string | Package latest version using [Semantic Version](https://semver.org) | "1.3.1"` |
-| versions | \[version: string\] | Package versions Object containing all released versions. | "versions": [   "1.3.0",   "1.3.1"]` |
+| slug | string | Package slug | `"surge-synth/surge"` |
+| version | string | Package latest version using [Semantic Version](https://semver.org) | `"1.3.1"` |
+| versions | \[version: string\] | Package versions Object containing all released versions. | `"versions": [   "1.3.0",   "1.3.1"]` |
 
-##---
+#### ---
 
 ## Plugin
 
@@ -254,8 +259,8 @@ Default plugin installation path per platform. Users are able to change the path
 
 | Platform | Path |
 | :---- | :---- |
-| Mac platform | `$HOME/Library/Audio/Plug-ins/$format` |
 | Linux platform | `$HOME/usr/local/lib/$format` |
+| Mac platform | `$HOME/Library/Audio/Plug-ins/$format` |
 | Windows platform | `C:\Program Files\Common Files\$format C:\Program Files (x86)\Common Files\$format` |
 
 ### Plugin sub-directory
@@ -270,18 +275,18 @@ For example:
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| audio | string | Audio preview url | "https://myplugin.com/audio.flac"` |
-| author | string | Plugin author name | "Surge Synth Team"` |
-| changes | string | Plugin changes made since previous version | "- Fixed bug with audio\n- New feature added"` |
-| date | string | Plugin release datetime in Unix timestamp format in UTC timezone. | "2024-03-02T00:00:00.000Z"` |
-| description | string | Plugin description | "Hybrid synthesizer featuring many synthesis techniques, a great selection of filters, a flexible modulation engine, a smorgasbord of effects, and modern features like MPE and microtuning."` |
-| files | array\<PluginFile\> | Plugin files available | {   "contains": ["vst3"],   "hash": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url | "https://myplugin.com/image.jpg"` |
-| license | License | Plugin license id | "gpl-3.0"` |
-| name | string | Plugin name | "Surge XT"` |
+| audio | string | Audio preview url | `"https://myplugin.com/audio.flac"` |
+| author | string | Plugin author name | `"Surge Synth Team"` |
+| changes | string | Plugin changes made since previous version | `"- Fixed bug with audio\n- New feature added"` |
+| date | string | Plugin release datetime in Unix timestamp format in UTC timezone. | `"2024-03-02T00:00:00.000Z"` |
+| description | string | Plugin description | `"Hybrid synthesizer featuring many synthesis techniques, a great selection of filters, a flexible modulation engine, a smorgasbord of effects, and modern features like MPE and microtuning."` |
+| files | array\<PluginFile\> | Plugin files available | `{   "contains": ["vst3"],   "sha256": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| image | string | Image preview url | `"https://myplugin.com/image.jpg"` |
+| license | License | Plugin license id | `"gpl-3.0"` |
+| name | string | Plugin name | `"Surge XT"` |
 | tags | array\<string\> | Plugin tags/keywords | `[   "80s",   "Synth",   "Modulation" ]` |
-| type | PluginType | Plugin type from table below | "instrument"` |
-| url | string | Plugin webpage url | "https://github.com/surge-synthesizer/surge"` |
+| type | PluginType | Plugin type from table below | `"instrument"` |
+| url | string | Plugin webpage url | `"https://github.com/surge-synthesizer/surge"` |
 
 #### List plugins
 
@@ -420,19 +425,19 @@ Same as a plugin metadata except for an additional field for plugin dependencies
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| audio | string | Audio preview url | "https://myproject.com/audio.flac"` |
-| author | string | Project author name | "KMT"` |
-| changes | string | Project changes made since previous version | "- Fixed levels\n- New instrument added"` |
-| date | string | Project datetime in Unix timestamp format in UTC timezone. | "2024-08-02T05:32:40.394Z"` |
-| description | string | Project description | "Song idea using synthesizers"` |
-| files | array\<ProjectFile\> | Project files available | {   "contains": ["als"],   "hash": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url | "https://myproject.com/image.jpg"` |
-| license | License | Project license id | "gpl-3.0"` |
-| name | string | Project name | "Banwer"` |
-| plugins | object\<\[slug: string\]: string\> | Project plugin dependencies | {   "freepats/glasses": "1.0.0",   "surge-synth/surge": "1.3.1", }` |
+| audio | string | Audio preview url | `"https://myproject.com/audio.flac"` |
+| author | string | Project author name | `"KMT"` |
+| changes | string | Project changes made since previous version | `"- Fixed levels\n- New instrument added"` |
+| date | string | Project datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
+| description | string | Project description | `"Song idea using synthesizers"` |
+| files | array\<ProjectFile\> | Project files available | `{   "contains": ["als"],   "sha256": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| image | string | Image preview url | `"https://myproject.com/image.jpg"` |
+| license | License | Project license id | `"gpl-3.0"` |
+| name | string | Project name | `"Banwer"` |
+| plugins | object\<\[slug: string\]: string\> | Project plugin dependencies | `{   "freepats/glasses": "1.0.0",   "surge-synth/surge": "1.3.1", }` |
 | tags | array \<string\> | Project tags/keywords | `[   "Idea",   "Synth",   "Rock" ]` |
-| type | ProjectType | Project type see from table below  | "song"` |
-| url | string | Project webpage url | "https://myproject.com"` |
+| type | ProjectType | Project type see from table below  | `"song"` |
+| url | string | Project webpage url | `"https://myproject.com"` |
 
 #### List projects
 
@@ -519,9 +524,9 @@ Default preset installation path per platform. Users are able to change the path
 
 | Platform | Path |
 | :---- | :---- |
-| Mac platform | `$HOME/Library/Audio/Presets/` |
-| Linux platform | `$HOME/.vst3/presets/` |
-| Windows platform | `$HOME/Documents/VST3 Presets/` |
+| Linux platform | `$HOME/.vst3/presets` |
+| Mac platform | `$HOME/Library/Audio/Presets` |
+| Windows platform | `$HOME/Documents/VST3 Presets` |
 
 ### Preset sub-directory
 
@@ -537,19 +542,19 @@ Same as a plugin metadata except for an additional field for plugin dependencies
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| audio | string | Audio preview url | "https://mypreset.com/audio.flac"` |
-| author | string | Preset author name | "Audiotown"` |
-| changes | string | Preset changes made since previous version | "- Tweaked preset\n- New sound"` |
-| date | string | Preset datetime in Unix timestamp format in UTC timezone. | "2024-08-02T05:32:40.394Z"` |
-| description | string | Preset description | "Synthwave preset for Surge"` |
-| files | array\<PresetFile\> | Preset files available | {   "contains": ["vstpreset"],   "hash": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url | "https://mypreset.com/image.jpg"` |
-| license | License | Preset license id | "cc0-1.0"` |
-| name | string | Preset name | "Synthwave"` |
-| plugins | object\<\[slug: string\]: string\> | Preset plugin dependencies | {   "surge-synth/surge": "1.3.1", }` |
+| audio | string | Audio preview url | `"https://mypreset.com/audio.flac"` |
+| author | string | Preset author name | `"Audiotown"` |
+| changes | string | Preset changes made since previous version | `"- Tweaked preset\n- New sound"` |
+| date | string | Preset datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
+| description | string | Preset description | `"Synthwave preset for Surge"` |
+| files | array\<PresetFile\> | Preset files available | `{   "contains": ["vstpreset"],   "sha256": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| image | string | Image preview url | `"https://mypreset.com/image.jpg"` |
+| license | License | Preset license id | `"cc0-1.0"` |
+| name | string | Preset name | `"Synthwave"` |
+| plugins | object\<\[slug: string\]: string\> | Preset plugin dependencies | `{   "surge-synth/surge": "1.3.1", }` |
 | tags | array \<string\> | Preset tags/keywords | `[   "Synthwave",   "Synth",   "80s" ]` |
-| type | PresetType | Preset type from table below  | "patch"` |
-| url | string | Preset webpage url | "https://audiotown.com/synthwave"` |
+| type | PresetType | Preset type from table below  | `"patch"` |
+| url | string | Preset webpage url | `"https://audiotown.com/synthwave"` |
 
 #### List presets
 
@@ -635,12 +640,12 @@ GET /presets/{slug}/{version}
 | :---- | :---- | :---- | :---- |
 | architectures | Architecture\[\] | System architectures supported by this binary file. | `[  "bit32"   "bit64" ]` |
 | contains | array \<PluginFormat | ProjectFormat | PresetFormat\> | Plugin/Project/Preset formats (see tables for list of possible values) | `["vst3"]` |
-| format | FileFormat | File format. | "tar.gz"` |
-| hash | string | File checksum for security validation that the published file matches the downloaded file. | "3af35f02121a3c7ad6375bfe9c29a382f5882fa443bbf4c2df347a255c0edf2a"` |
+| format | FileFormat | File format. | `"tar.gz"` |
+| sha256 | string | File checksum for security validation that the published file matches the downloaded file. | `"3af35f02121a3c7ad6375bfe9c29a382f5882fa443bbf4c2df347a255c0edf2a"` |
 | size | number | File size | `94448096` |
 | systems | System\[\] | Operating systems supported, optionally including min/max version check. | `[  {     "min": 11.1,    "max": 20.5,    "type": "linux",  } ]` |
-| type | FileType | File type from list in below table | "archive"` |
-| url | string | File download url to a supported Distribution (see table below for support distribution types/formats) | "https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.1/surge-xt-linux-1.3.1-pluginsonly.tar.gz"` |
+| type | FileType | File type from list in below table | `"archive"` |
+| url | string | File download url to a supported Distribution (see table below for support distribution types/formats) | `"https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.1/surge-xt-linux-1.3.1-pluginsonly.tar.gz"` |
 
 ### File formats
 
@@ -651,7 +656,7 @@ GET /presets/{slug}/{version}
 | Debian package | Package for Debian-based Linux such as Ubuntu. | `deb` |
 | Executable installer | Executable file format used by Windows. | `exe` |
 | Red Hat package | Originally developed for Red Hat, but is now used in many other Linux distributions. | `rpm` |
-| Tarball | Compressed archive format common on Linux and Unix systems. | `tar.gz|
+| Tarball | Compressed archive format common on Linux and Unix systems. | `tar.gz`  |
 | Tarball (alt) | Legacy compressed archive format similar to .tar.gz. | `tgz` |
 | Windows installer | Installer format for Windows. | `msi` |
 | Zip | Widely-used compressed file format compatible with many operating systems. | `zip` |
