@@ -81,7 +81,7 @@ All endpoints in this specification are assumed to start with root url and optio
 | plugins | \[slug: string\]: Package | Registry plugin packages | `"plugins": {}` |
 | presets | \[slug: string\]: Package | Registry preset packages | `"presets": {}` |
 | projects | \[slug: string\]: Package | Registry project packages | `"projects": {}` |
-| url | string | Registry url where it is hosted, also can be used for base/root url for other requests. | `"https://openaudio.github.io/registry"` |
+| url | string | Registry url (https) where it is hosted, also can be used for base/root url for other requests. | `"https://openaudio.github.io/registry"` |
 | version | string | Registry [Semantic Version](https://semver.org) which should match this specification version. | `"1.0.0"` |
 
 #### List registry information
@@ -107,8 +107,8 @@ GET /
 | :---- | :---- | :---- |
 | Advanced RISC Machine \- 32-bit | ARM processors are commonly used in battery-powered devices, such as smartphones and tablets. | `arm32` |
 | Advanced RISC Machine \- 64-bit | ARM processors are commonly used in battery-powered devices, such as smartphones and tablets. | `arm64` |
-| x86 machine \- 32-bit | X86 processors are commonly used in desktop computers and laptops. | `bit32` |
-| x86 machine \- 64-bit | X86 processors are commonly used in desktop computers and laptops. | `bit64` |
+| x86 machine \- 32-bit | X86 processors are commonly used in desktop computers and laptops. | `x32` |
+| x86 machine \- 64-bit | X86 processors are commonly used in desktop computers and laptops. | `x64` |
 
 #### List architectures
 
@@ -275,18 +275,18 @@ For example:
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| audio | string | Audio preview url | `"https://myplugin.com/audio.flac"` |
+| audio | string | Audio preview url (https). Allows users to preview the sound of the plugin before downloading. Technically this could be any [audio file format](https://caniuse.com/?search=audio%20format), but we recommend `.flac` as it is compressed and widely supported. Tips: Keep the length short, show off the plugin, if unsure, play a middle-C note using a default piano instrument. | `"https://myplugin.com/audio.flac"` |
 | author | string | Plugin author name | `"Surge Synth Team"` |
 | changes | string | Plugin changes made since previous version | `"- Fixed bug with audio\n- New feature added"` |
 | date | string | Plugin release datetime in Unix timestamp format in UTC timezone. | `"2024-03-02T00:00:00.000Z"` |
 | description | string | Plugin description | `"Hybrid synthesizer featuring many synthesis techniques, a great selection of filters, a flexible modulation engine, a smorgasbord of effects, and modern features like MPE and microtuning."` |
-| files | array\<PluginFile\> | Plugin files available | `{   "contains": ["vst3"],   "sha256": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url | `"https://myplugin.com/image.jpg"` |
+| files | array\<PluginFile\> | Plugin files available | `{   "contains": ["vst3"],   "sha256": "3af35f0212",  "systems": ["mac"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| image | string | Image preview url (https). Allows users to preview the user interface of the plugin before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to plugin UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of plugins. | `"https://myplugin.com/image.jpg"` |
 | license | License | Plugin license id | `"gpl-3.0"` |
 | name | string | Plugin name | `"Surge XT"` |
 | tags | array\<string\> | Plugin tags/keywords | `[   "80s",   "Synth",   "Modulation" ]` |
 | type | PluginType | Plugin type from table below | `"instrument"` |
-| url | string | Plugin webpage url | `"https://github.com/surge-synthesizer/surge"` |
+| url | string | Website url (https). This could be anywhere, but we recommend GitHub. | `"https://github.com/surge-synthesizer/surge"` |
 
 #### List plugins
 
@@ -382,9 +382,9 @@ GET /plugins/{slug}/{version}
 
 Recommended minimum cross-platform binaries:
 
-* `plugin-name-linux-64bit.zip`
-* `plugin-name-mac-64bit.zip`
-* `plugin-name-win-64bit.zip`
+* `plugin-name-linux-x64.zip`
+* `plugin-name-mac-x64.zip`
+* `plugin-name-win-x64.zip`
 
 Recommended image and audio previews:
 
@@ -397,7 +397,7 @@ Recommended file formats:
 * `.jpg` \- to optimize loading times on compatible websites.  
 * `.flac` \- to optimize loading times and cross-browser compatibility.
 
----
+## ---
 
 ## Project
 
@@ -425,19 +425,19 @@ Same as a plugin metadata except for an additional field for plugin dependencies
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| audio | string | Audio preview url | `"https://myproject.com/audio.flac"` |
+| audio | string | Audio preview url (https). Allows users to preview the sound of the project before downloading. Technically this could be any [audio file format](https://caniuse.com/?search=audio%20format), but we recommend `.flac` as it is compressed and widely supported. Tips: Keep the length short, show off the project, if unsure, loop a bar of the song. | `"https://myproject.com/audio.flac"` |
 | author | string | Project author name | `"KMT"` |
 | changes | string | Project changes made since previous version | `"- Fixed levels\n- New instrument added"` |
 | date | string | Project datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
 | description | string | Project description | `"Song idea using synthesizers"` |
-| files | array\<ProjectFile\> | Project files available | `{   "contains": ["als"],   "sha256": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url | `"https://myproject.com/image.jpg"` |
+| files | array\<ProjectFile\> | Project files available | `{   "contains": ["als"],   "sha256": "3af35f0212",  "systems": ["mac"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| image | string | Image preview url (https). Allows users to preview the interface of the project before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to project UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of projects. | 
 | license | License | Project license id | `"gpl-3.0"` |
 | name | string | Project name | `"Banwer"` |
 | plugins | object\<\[slug: string\]: string\> | Project plugin dependencies | `{   "freepats/glasses": "1.0.0",   "surge-synth/surge": "1.3.1", }` |
 | tags | array \<string\> | Project tags/keywords | `[   "Idea",   "Synth",   "Rock" ]` |
 | type | ProjectType | Project type see from table below  | `"song"` |
-| url | string | Project webpage url | `"https://myproject.com"` |
+| url | string | Website url (https). This could be anywhere, but we recommend GitHub. | `"https://myproject.com"` |
 
 #### List projects
 
@@ -542,19 +542,19 @@ Same as a plugin metadata except for an additional field for plugin dependencies
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| audio | string | Audio preview url | `"https://mypreset.com/audio.flac"` |
+| audio | string | Audio preview url (https). Allows users to preview the sound of the preset before downloading. Technically this could be any [audio file format](https://caniuse.com/?search=audio%20format), but we recommend `.flac` as it is compressed and widely supported. Tips: Keep the length short, show off the preset, if unsure, play a middle-C note using a default piano instrument. | `"https://mypreset.com/audio.flac"` |
 | author | string | Preset author name | `"Audiotown"` |
 | changes | string | Preset changes made since previous version | `"- Tweaked preset\n- New sound"` |
 | date | string | Preset datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
 | description | string | Preset description | `"Synthwave preset for Surge"` |
-| files | array\<PresetFile\> | Preset files available | `{   "contains": ["vstpreset"],   "sha256": "3af35f0212",  "systems": ["mac-bit32"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url | `"https://mypreset.com/image.jpg"` |
+| files | array\<PresetFile\> | Preset files available | `{   "contains": ["vstpreset"],   "sha256": "3af35f0212",  "systems": ["mac"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
+| image | string | Image preview url (https). Allows users to preview the user interface of the preset before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to plugin UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of preset. | 
 | license | License | Preset license id | `"cc0-1.0"` |
 | name | string | Preset name | `"Synthwave"` |
 | plugins | object\<\[slug: string\]: string\> | Preset plugin dependencies | `{   "surge-synth/surge": "1.3.1", }` |
 | tags | array \<string\> | Preset tags/keywords | `[   "Synthwave",   "Synth",   "80s" ]` |
 | type | PresetType | Preset type from table below  | `"patch"` |
-| url | string | Preset webpage url | `"https://audiotown.com/synthwave"` |
+| url | string | Website url (https). This could be anywhere, but we recommend GitHub. | `"https://audiotown.com/synthwave"` |
 
 #### List presets
 
@@ -638,14 +638,14 @@ GET /presets/{slug}/{version}
 
 | Field | Type | Description | Example |
 | :---- | :---- | :---- | :---- |
-| architectures | Architecture\[\] | System architectures supported by this binary file. | `[  "bit32"   "bit64" ]` |
+| architectures | Architecture\[\] | System architectures supported by this binary file. | `[  "x32"   "x64" ]` |
 | contains | array \<PluginFormat | ProjectFormat | PresetFormat\> | Plugin/Project/Preset formats (see tables for list of possible values) | `["vst3"]` |
 | format | FileFormat | File format. | `"tar.gz"` |
 | sha256 | string | File checksum for security validation that the published file matches the downloaded file. | `"3af35f02121a3c7ad6375bfe9c29a382f5882fa443bbf4c2df347a255c0edf2a"` |
 | size | number | File size | `94448096` |
 | systems | System\[\] | Operating systems supported, optionally including min/max version check. | `[  {     "min": 11.1,    "max": 20.5,    "type": "linux",  } ]` |
 | type | FileType | File type from list in below table | `"archive"` |
-| url | string | File download url to a supported Distribution (see table below for support distribution types/formats) | `"https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.1/surge-xt-linux-1.3.1-pluginsonly.tar.gz"` |
+| url | string | File download url (https). Files can be hosted anywhere on the web, but we recommend using GitHub Releases because it provides auditability of who changed the files and when. | `"https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.1/surge-xt-linux-1.3.1-pluginsonly.tar.gz"` |
 
 ### File formats
 
@@ -653,6 +653,7 @@ GET /presets/{slug}/{version}
 | :---- | :---- | :---- |
 | AppImage | App package for Linux systems. | `appimage` |
 | Apple Disk Image | Disk image format used on macOS. | `dmg` |
+| Apple package | macOS and iOS software package installer. | `pkg` |
 | Debian package | Package for Debian-based Linux such as Ubuntu. | `deb` |
 | Executable installer | Executable file format used by Windows. | `exe` |
 | Red Hat package | Originally developed for Red Hat, but is now used in many other Linux distributions. | `rpm` |
@@ -660,6 +661,7 @@ GET /presets/{slug}/{version}
 | Tarball (alt) | Legacy compressed archive format similar to .tar.gz. | `tgz` |
 | Windows installer | Installer format for Windows. | `msi` |
 | Zip | Widely-used compressed file format compatible with many operating systems. | `zip` |
+| 7-Zip | Archive file format which compresses files and folders into a single file. | `7z` |
 
 ### File types
 
