@@ -13,6 +13,9 @@ This document is licensed under a [Creative Commons 4.0](https://creativecommons
 
 This document describes an open specification for audio package metadata stored in a registry. The goal is to enable interoperability between multiple audio platforms and the software installed locally on users computers.
 
+This dotted line in the diagram indicates the scope of this specification. A second specification focuses on the lower area of the diagram: audio package managers (apps, cli, websites):  
+[Open Audio Stack - Manager - Specification 1.0.0](https://docs.google.com/document/d/1Txsx98QPjp8UXvbOE3bW5tFJ3cIzlBRtCPmClYcfepU/edit)
+
 ## Definitions
 
 * **Developer** \- Audio plugin developer who releases audio plugins.  
@@ -64,12 +67,12 @@ Registries are a database containing audio package metadata with an API for read
 ### Registry root
 
 Each registry has a root url such as:  
-`https://openaudio.github.io/registry`
+`https://open-audio-stack.github.io/open-audio-stack-registry`
 
 ### Registry versions
 
 If a registry needs to launch new features without breaking previous features, it can be versioned using:  
-`https://openaudio.github.io/registry/v1`
+`https://open-audio-stack.github.io/open-audio-stack-registry/v1`
 
 All endpoints in this specification are assumed to start with root url and optionally, version.
 
@@ -81,7 +84,7 @@ All endpoints in this specification are assumed to start with root url and optio
 | plugins | \[slug: string\]: Package | Registry plugin packages | `"plugins": {}` |
 | presets | \[slug: string\]: Package | Registry preset packages | `"presets": {}` |
 | projects | \[slug: string\]: Package | Registry project packages | `"projects": {}` |
-| url | string | Registry url (https) where it is hosted, also can be used for base/root url for other requests. | `"https://openaudio.github.io/registry"` |
+| url | string | Registry url (https) where it is hosted, also can be used for base/root url for other requests. | `"https://open-audio-stack.github.io/open-audio-stack-registry"` |
 | version | string | Registry [Semantic Version](https://semver.org) which should match this specification version. | `"1.0.0"` |
 
 #### List registry information
@@ -93,7 +96,7 @@ GET /
   "plugins": {},
   "presets": {},
   "projects": {},
-  "url": "https://openaudio.github.io/registry",
+  "url": "https://open-audio-stack.github.io/open-audio-stack-registry",
   "version": "1.0.0"
 }
 ```
@@ -431,7 +434,7 @@ Same as a plugin metadata except for an additional field for plugin dependencies
 | date | string | Project datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
 | description | string | Project description | `"Song idea using synthesizers"` |
 | files | array\<ProjectFile\> | Project files available | `{   "contains": ["als"],   "sha256": "3af35f0212",  "systems": ["mac"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url (https). Allows users to preview the interface of the project before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to project UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of projects. | 
+| image | string | Image preview url (https). Allows users to preview the interface of the project before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to project UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of projects. | `"https://myproject.com/image.jpg"` |
 | license | License | Project license id | `"gpl-3.0"` |
 | name | string | Project name | `"Banwer"` |
 | plugins | object\<\[slug: string\]: string\> | Project plugin dependencies | `{   "freepats/glasses": "1.0.0",   "surge-synth/surge": "1.3.1", }` |
@@ -548,7 +551,7 @@ Same as a plugin metadata except for an additional field for plugin dependencies
 | date | string | Preset datetime in Unix timestamp format in UTC timezone. | `"2024-08-02T05:32:40.394Z"` |
 | description | string | Preset description | `"Synthwave preset for Surge"` |
 | files | array\<PresetFile\> | Preset files available | `{   "contains": ["vstpreset"],   "sha256": "3af35f0212",  "systems": ["mac"]   "size": 94448096,   "url": "https://a.com/b/file.zip" }` |
-| image | string | Image preview url (https). Allows users to preview the user interface of the preset before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to plugin UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of preset. | 
+| image | string | Image preview url (https). Allows users to preview the user interface of the preset before downloading. Technically this could be any [image file format](https://caniuse.com/?search=image%20format), but we recommend `.jpg` as it is compressed and widely supported. Tips: Crop to plugin UI edges, avoid backgrounds, borders and/or drop-shadows. Can be any shape/dimension (square, rectangle) but limit size to around 1000px to optimize loading times for large lists of preset. | `"https://mypreset.com/image.jpg"` |
 | license | License | Preset license id | `"cc0-1.0"` |
 | name | string | Preset name | `"Synthwave"` |
 | plugins | object\<\[slug: string\]: string\> | Preset plugin dependencies | `{   "surge-synth/surge": "1.3.1", }` |
@@ -632,7 +635,7 @@ GET /presets/{slug}/{version}
 | Pattern | Rhythmic and harmonic variations of MIDI data. | `pattern` |
 | Theme | Visual customizations that change the interface design, colors, or style of a plugin, providing a personalized or visually enhanced experience. | `theme` |
 
----
+## ---
 
 ## File
 
@@ -651,10 +654,10 @@ GET /presets/{slug}/{version}
 
 | Name | Description | Value |
 | :---- | :---- | :---- |
-| AppImage | App package for Linux systems. | `appimage` |
-| Apple Disk Image | Disk image format used on macOS. | `dmg` |
+| AppImage (not recommended) | App package for Linux systems. Not recommended for use as it does not support headless automatic installation. | `appimage` |
+| Apple Disk Image | Disk image format used on macOS. Has to be mounted to access the installer inside. | `dmg` |
 | Apple package | macOS and iOS software package installer. | `pkg` |
-| Debian package | Package for Debian-based Linux such as Ubuntu. | `deb` |
+| Debian package | Package for Debian-based Linux such as Ubuntu | `deb` |
 | Executable installer | Executable file format used by Windows. | `exe` |
 | Red Hat package | Originally developed for Red Hat, but is now used in many other Linux distributions. | `rpm` |
 | Tarball | Compressed archive format common on Linux and Unix systems. | `tar.gz`  |
@@ -672,5 +675,5 @@ Plugin manager will download and extract archives into a temporary directory. Th
 | Archive | Composed of one or more files along with metadata and compression. | `archive` |
 | Installer | Installs one or multiple files into specific locations along with script automations. | `installer` |
 
----
+## ---
 
