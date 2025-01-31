@@ -1,5 +1,3 @@
-# Open Audio Stack \- Manager \- Specification 1.0.0
-
 **Date**: 15th November 2024  
 **Status:** Draft  
 **Authors:**
