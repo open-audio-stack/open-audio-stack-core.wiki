@@ -1,5 +1,3 @@
-# Open Audio Stack \- Registry \- Specification 1.0.0
-
 **Date**: 28th October 2024  
 **Status:** Review  
 **Authors:**
